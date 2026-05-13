@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from 'react'
 import './App.css'
 
 const poems = [
@@ -85,18 +86,87 @@ kur ke me ngrënë dhe me pirë"?!`,
   },
 ]
 
-function PoemCard({ poem }) {
+function PoemsViewer() {
+  const [index, setIndex] = useState(0)
+  const [direction, setDirection] = useState('next') // 'next' | 'prev'
+  const [animating, setAnimating] = useState(false)
+  const [visible, setVisible] = useState(true)
+  const timeoutRef = useRef(null)
+
+  const navigate = (dir) => {
+    if (animating) return
+    setAnimating(true)
+    setDirection(dir)
+    setVisible(false)
+    timeoutRef.current = setTimeout(() => {
+      setIndex((i) => {
+        if (dir === 'next') return (i + 1) % poems.length
+        return (i - 1 + poems.length) % poems.length
+      })
+      setVisible(true)
+      setAnimating(false)
+    }, 380)
+  }
+
+  useEffect(() => () => clearTimeout(timeoutRef.current), [])
+
+  const poem = poems[index]
+
   return (
-    <article className="poem-card">
-      <h3 className="poem-title">{poem.title}</h3>
-      {poem.subtitle && (
-        <p style={{ fontSize: '0.82rem', color: '#7a6b5a', fontStyle: 'italic', marginBottom: '1rem', lineHeight: 1.6 }}>
-          {poem.subtitle}
-        </p>
-      )}
-      <p className="poem-body">{poem.body}</p>
-      <p className="poem-meta">— I. L. &nbsp;·&nbsp; {poem.date}</p>
-    </article>
+    <div className="poem-viewer">
+      <button
+        className="poem-nav poem-nav-prev"
+        onClick={() => navigate('prev')}
+        aria-label="Poezia e mëparshme"
+      >
+        <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+
+      <div
+        className={`poem-stage ${
+          !visible
+            ? direction === 'next' ? 'exit-left' : 'exit-right'
+            : direction === 'next' ? 'enter-right' : 'enter-left'
+        }`}
+      >
+        <p className="poem-viewer-ornament">&ldquo;</p>
+        <h3 className="poem-viewer-title">{poem.title}</h3>
+        {poem.subtitle && (
+          <p className="poem-viewer-subtitle">{poem.subtitle}</p>
+        )}
+        <p className="poem-viewer-body">{poem.body}</p>
+        <p className="poem-viewer-meta">— I. L. &nbsp;·&nbsp; {poem.date}</p>
+      </div>
+
+      <button
+        className="poem-nav poem-nav-next"
+        onClick={() => navigate('next')}
+        aria-label="Poezia tjetër"
+      >
+        <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+
+      <div className="poem-dots">
+        {poems.map((_, i) => (
+          <button
+            key={i}
+            className={`poem-dot${i === index ? ' active' : ''}`}
+            onClick={() => {
+              if (i === index || animating) return
+              navigate(i > index ? 'next' : 'prev')
+              setTimeout(() => setIndex(i), 0)
+            }}
+            aria-label={`Poezia ${i + 1}`}
+          />
+        ))}
+      </div>
+
+      <p className="poem-counter">{index + 1} / {poems.length}</p>
+    </div>
   )
 }
 
@@ -187,11 +257,7 @@ function App() {
             <span className="section-label">Krijimtaria</span>
             <h2 className="section-title">Poezitë e tij</h2>
             <hr className="section-rule" />
-            <div className="poems-grid">
-              {poems.map((poem) => (
-                <PoemCard key={poem.title} poem={poem} />
-              ))}
-            </div>
+            <PoemsViewer />
           </div>
         </section>
       </main>
