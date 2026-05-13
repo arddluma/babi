@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --cream: #f5f0e8;
+  --warm-white: #faf8f4;
+  --dark: #1a1410;
+  --charcoal: #2d2520;
+  --brown: #5c3d2e;
+  --gold: #b8960c;
+  --gold-light: #d4b44a;
+  --muted: #7a6b5a;
+  --border: #d4c5b0;
+  --shadow: rgba(30, 20, 10, 0.15);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Lora', Georgia, serif;
+  background-color: var(--warm-white);
+  color: var(--dark);
+  line-height: 1.7;
+  font-size: 17px;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
